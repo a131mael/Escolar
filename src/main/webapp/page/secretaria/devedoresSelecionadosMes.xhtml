@@ -311,7 +311,7 @@
 						value="Nenhuma mensagem ainda."
 						style="color:#aaa; font-size:12px;" />
 					<ui:repeat value="#{alunoController.listaMensagens}" var="msg">
-						<h:panelGroup layout="block" rendered="#{msg.primeiro}"
+						<h:panelGroup layout="block" rendered="#{not msg.primeiro}"
 							style="background:#fff; border-radius:8px; padding:6px 10px; margin:3px 40px 3px 0; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); clear:both;">
 							<h:panelGroup rendered="#{msg.imagem}">
 								<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
@@ -335,7 +335,7 @@
 							<h:outputText value="#{msg.text}" rendered="#{not msg.midia}" style="font-size:12px; display:block;"/>
 							<h:outputText value="#{msg.dataFormatada}" style="font-size:10px; color:#999; display:block; text-align:right; margin-top:2px;"/>
 						</h:panelGroup>
-						<h:panelGroup layout="block" rendered="#{not msg.primeiro}"
+						<h:panelGroup layout="block" rendered="#{msg.primeiro}"
 							style="background:#dcf8c6; border-radius:8px; padding:6px 10px; margin:3px 0 3px 40px; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); float:right; clear:both;">
 							<h:panelGroup rendered="#{msg.imagem}">
 								<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
