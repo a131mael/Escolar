@@ -1527,6 +1527,36 @@ public class RelatorioController implements Serializable {
 
 		List<String> telefones = aluno.contatosWhatsValido();
 
+		// mesmo fallback do enviarMensagemBoletoAtrasado: se ainda nao tem nenhum
+		// contato marcado como "testado"/valido, usa os telefones brutos do
+		// cadastro - sem isso, telefones ficava vazio e o telefones.get(0) la
+		// embaixo estourava IndexOutOfBoundsException (falha silenciosa no ajax,
+		// sem nenhuma mensagem de erro pro usuario).
+		if (telefones == null || telefones.isEmpty()) {
+			telefones = new ArrayList<String>();
+			if (aluno.getContatoTelefone1() != null && aluno.getContatoTelefone1().length() > 7) {
+				telefones.add(aluno.getContatoTelefone1());
+			}
+			if (aluno.getContatoTelefone2() != null && aluno.getContatoTelefone2().length() > 7) {
+				telefones.add(aluno.getContatoTelefone2());
+			}
+			if (aluno.getContatoTelefone3() != null && aluno.getContatoTelefone3().length() > 7) {
+				telefones.add(aluno.getContatoTelefone3());
+			}
+			if (aluno.getContatoTelefone4() != null && aluno.getContatoTelefone4().length() > 7) {
+				telefones.add(aluno.getContatoTelefone4());
+			}
+			if (aluno.getContatoTelefone5() != null && aluno.getContatoTelefone5().length() > 7) {
+				telefones.add(aluno.getContatoTelefone5());
+			}
+		}
+
+		if (telefones.isEmpty()) {
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso",
+					"Nenhum telefone cadastrado para " + aluno.getNomeAluno()));
+			return;
+		}
+
 		if (aluno.isJaTestousContatosWhats() != null && aluno.isJaTestousContatosWhats()) {
 			for (String telefone : telefones) {
 				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefone, parametros);
