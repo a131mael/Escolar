@@ -4,8 +4,11 @@
       xmlns:f="http://java.sun.com/jsf/core">
     <h:head>  
     
-    <link href="../../resources/css/cssADM2.css" 
-              rel="stylesheet" 
+    <!-- query string de versao forca Cloudflare/navegador a buscar o arquivo
+         novo a cada deploy que mude este CSS (ele cacheia por 4h por padrao
+         e a API nao tem permissao de Cache Purge configurada) -->
+    <link href="../../resources/css/cssADM2.css?v=20261208b"
+              rel="stylesheet"
               type="text/css" />
     
      <link href="#{facesContext.externalContext.requestContextPath}/admin/resources/css/font.css" 
