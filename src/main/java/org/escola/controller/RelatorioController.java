@@ -1098,6 +1098,10 @@ public class RelatorioController implements Serializable {
 		return possuiMensagemEnviada(idAluno, TipoMensagem.AVISO_PROTESTO);
 	}
 
+	public boolean possuiMensagemFaltaPagamento(long idAluno){
+		return possuiMensagemEnviada(idAluno, TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+	}
+
 	public void saveStatusContrato(Aluno aluno) {
 		alunoService.saveStatusCntrato(aluno, anoSelecionado);
 	}
@@ -1681,6 +1685,163 @@ public class RelatorioController implements Serializable {
 
 					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
 							"Aviso de protesto enviado com sucesso para  " + telefones.get(4)));
+				}
+			}
+
+			aluno.setJaTestousContatosWhats(true);
+			alunoService.saveContado(aluno);
+		}
+	}
+
+	public void enviarMensagemFaltaPagamento(long idAluno) {
+		Aluno aluno = alunoService.findById(idAluno);
+		List<Parametro> parametros = new ArrayList<Parametro>();
+
+		List<String> telefones = aluno.contatosWhatsValido();
+
+		if (telefones == null || telefones.isEmpty()) {
+			telefones = new ArrayList<String>();
+			if (aluno.getContatoTelefone1() != null && aluno.getContatoTelefone1().length() > 7) {
+				telefones.add(aluno.getContatoTelefone1());
+			}
+			if (aluno.getContatoTelefone2() != null && aluno.getContatoTelefone2().length() > 7) {
+				telefones.add(aluno.getContatoTelefone2());
+			}
+			if (aluno.getContatoTelefone3() != null && aluno.getContatoTelefone3().length() > 7) {
+				telefones.add(aluno.getContatoTelefone3());
+			}
+			if (aluno.getContatoTelefone4() != null && aluno.getContatoTelefone4().length() > 7) {
+				telefones.add(aluno.getContatoTelefone4());
+			}
+			if (aluno.getContatoTelefone5() != null && aluno.getContatoTelefone5().length() > 7) {
+				telefones.add(aluno.getContatoTelefone5());
+			}
+		}
+
+		if (telefones.isEmpty()) {
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso",
+					"Nenhum telefone cadastrado para " + aluno.getNomeAluno()));
+			return;
+		}
+
+		if (aluno.isJaTestousContatosWhats() != null && aluno.isJaTestousContatosWhats()) {
+			for (String telefone : telefones) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefone, parametros);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefone);
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefone));
+				}
+			}
+		} else {
+
+			if (telefones.get(0) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefones.get(0), parametros);
+				aluno.setContato1WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(0));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefones.get(0)));
+				}
+			}
+
+			if (telefones.size() > 1 && telefones.get(1) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefones.get(1), parametros);
+				aluno.setContato2WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(1));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefones.get(1)));
+				}
+			}
+
+			if (telefones.size() > 2 && telefones.get(2) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefones.get(2), parametros);
+				aluno.setContato3WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(2));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefones.get(2)));
+				}
+			}
+
+			if (telefones.size() > 3 && telefones.get(3) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefones.get(3), parametros);
+				aluno.setContato4WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(3));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefones.get(3)));
+				}
+			}
+
+			if (telefones.size() > 4 && telefones.get(4) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("faltapagmento", telefones.get(4), parametros);
+				aluno.setContato5WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem("Aviso de suspensão do transporte por falta de pagamento (template faltapagmento).");
+					msg.setTipo(TipoMensagem.AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(4));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de falta de pagamento enviado com sucesso para  " + telefones.get(4)));
 				}
 			}
 
