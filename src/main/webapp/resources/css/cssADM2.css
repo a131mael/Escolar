@@ -15,7 +15,7 @@ body {
   border-left: 5px solid #8c8f91;
   border-right: 5px solid #8c8f91;
   border-bottom: 25px solid #8c8f91;
-   width: 1265px; /*subtract 40px from banner width for padding */
+   width: 97%; /* era fixo em 1265px e espremia a tela em monitores largos */
   background: #FFFFFF;
   background-image: url(#{request.contextPath}/resources/gfx/headerbkg.png);
   background-repeat: repeat-x;
