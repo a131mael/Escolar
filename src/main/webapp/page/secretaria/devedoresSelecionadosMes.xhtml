@@ -75,13 +75,13 @@
                              paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} 
                                          {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                              resizableColumns="true"
-                             rows="100"
+                             rows="25"
+                             rowsPerPageTemplate="10,25,50,100"
   							 id="tbl" var="professorTab"
   							 sortBy="#{professorTab.vencimento}"
   							 sortField="#{professorTab.vencimento}"
 							 value="#{relatorioController.lazyDataModelMes}"
 							 >
-   <!-- rowsPerPageTemplate="25,50,100" -->
    
    					<p:ajax event="rowSelect"  update="panelFerramentas,panelConversas" />
 					<f:facet name="{Exporters}">
@@ -106,7 +106,7 @@
 						</h:commandLink>
 					</f:facet>
 					
-					<p:column headerText="Enviado ?" style="width:6%">
+					<p:column headerText="Enviado ?" style="width:12%">
 						<div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
 							<h:graphicImage url="../../admin/resources/ico/ok.png" style="width: 20px; height: 20px;" title="1ª cobrança (suave)"
 											rendered="#{relatorioController.possuiMensagemSuave1(professorTab.pagador.id)}" />
