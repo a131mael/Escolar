@@ -106,7 +106,7 @@
 						</h:commandLink>
 					</f:facet>
 					
-					<p:column headerText="Enviado ?" style="width:8%">
+					<p:column headerText="Enviado ?" style="width:7%">
 						<div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
 							<h:graphicImage url="../../admin/resources/ico/ok.png" style="width: 20px; height: 20px;" title="1ª cobrança (suave)"
 											rendered="#{relatorioController.possuiMensagemSuave1(professorTab.pagador.id)}" />
@@ -207,10 +207,10 @@
 					<p:column style="text-align: center; width:6%"
 					styleClass="#{alunoController.marcarLinha(professorTab.pagador)}">
 						<f:facet name="header">
-							<h:outputText value="Enviar whats de aviso de protesto" />
+							<h:outputText value="Mensg Protesto" />
 						</f:facet>
 
-							<p:commandLink label="Enviar whats de aviso de protesto" update="tbl"
+							<p:commandLink label="Mensg Protesto" update="tbl"
 											action="#{relatorioController.enviarMensagemAvisoProtesto(professorTab.pagador.id)}" >
 								<p:confirm header="Confirmação"
 										   message="Enviar aviso de protesto (template protesto2) para #{professorTab.pagador.nomeAluno}?"
