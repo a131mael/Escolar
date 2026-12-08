@@ -18,6 +18,7 @@
 package org.escola.controller;
 
 import java.io.Serializable;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -1507,6 +1508,153 @@ public class RelatorioController implements Serializable {
 		}
 	}
 	
+	// Template "protesto2" aprovado no Wati.io - {{1}} e a data (hoje + 7 dias)
+	// em que o boleto sera encaminhado para protesto.
+	private String getDataProtesto() {
+		Calendar c = Calendar.getInstance();
+		c.add(Calendar.DAY_OF_MONTH, 7);
+		return new SimpleDateFormat("dd/MM/yyyy").format(c.getTime());
+	}
+
+	public void enviarMensagemAvisoProtesto(long idAluno) {
+		Aluno aluno = alunoService.findById(idAluno);
+		List<Parametro> parametros = new ArrayList<Parametro>();
+		parametros.add(new Parametro("1", getDataProtesto()));
+
+		List<String> telefones = aluno.contatosWhatsValido();
+
+		if (aluno.isJaTestousContatosWhats() != null && aluno.isJaTestousContatosWhats()) {
+			for (String telefone : telefones) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefone, parametros);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefone);
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefone));
+				}
+			}
+		} else {
+
+			if (telefones.get(0) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefones.get(0), parametros);
+				aluno.setContato1WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(0));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefones.get(0)));
+				}
+			}
+
+			if (telefones.size() > 1 && telefones.get(1) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefones.get(1), parametros);
+				aluno.setContato2WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(1));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefones.get(1)));
+				}
+			}
+
+			if (telefones.size() > 2 && telefones.get(2) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefones.get(2), parametros);
+				aluno.setContato3WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(2));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefones.get(2)));
+				}
+			}
+
+			if (telefones.size() > 3 && telefones.get(3) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefones.get(3), parametros);
+				aluno.setContato4WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(3));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefones.get(3)));
+				}
+			}
+
+			if (telefones.size() > 4 && telefones.get(4) != null) {
+				boolean enviado = EnviadorWhats.enviarWhats("protesto2", telefones.get(4), parametros);
+				aluno.setContato5WhatsValido(enviado);
+
+				if (enviado) {
+					MensagemAluno msg = new MensagemAluno();
+					msg.setAluno(aluno);
+					msg.setMes(mesAtrasado);
+					msg.setAno(anoSelecionado);
+					msg.setMensagem(
+							"Olá, precisamos com urgência falar sobre o boleto que está em aberto, pois o sistema automaticamente enviará para protesto. Ele será encaminhado para protesto no dia {{1}}, por favor retorne o quanto antes e evite ser protestado. Att.");
+					msg.setTipo(TipoMensagem.AVISO_PROTESTO);
+					msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+					msg.setNumeroWhats(telefones.get(4));
+					mensagemAlunoService.save(msg);
+
+					FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+							"Aviso de protesto enviado com sucesso para  " + telefones.get(4)));
+				}
+			}
+
+			aluno.setJaTestousContatosWhats(true);
+			alunoService.saveContado(aluno);
+		}
+	}
+
 	private double getValor(int mesMatricula, Aluno aluno2, int anoRematricula) {
 		double valor = tabelaPrecoService.getValor(mesMatricula, aluno2, anoRematricula);
 		return valor;
