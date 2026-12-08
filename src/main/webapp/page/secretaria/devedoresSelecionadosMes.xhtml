@@ -193,7 +193,10 @@
 							<h:outputText value="Ver conversa" />
 						</f:facet>
 						
-							<p:commandButton value="Conversa" type="button" icon="pi pi-external-link" onclick="PF('dlg1').show()"/>
+							<p:commandButton value="Conversa" icon="pi pi-external-link"
+								update="panelConversas"
+								action="#{alunoController.abrirConversa(professorTab.pagador)}"
+								oncomplete="PF('dlg1').show();" />
 							
 					</p:column>
 
@@ -271,78 +274,97 @@
 
 		</h:form>
 		
-		<p:dialog header="Header" widgetVar="dlg1" height="500" width="1150" showEffect="fade">
-	   	 		<p class="m-0">
-	   	 		<h:panelGrid id="panelConversas" columns="1" border="0">
-						
-						<h:panelGrid columns="5" border="0">
-						<p:commandButton title=""
-							value="#{relatorioController.aluno.contatoTelefone1} #{relatorioController.aluno.contatoNome1}"
-							style="font-size: 11px; width:200px">
-							<p:ajax
-								listener="#{alunoController.getMensagens(relatorioController.aluno.contatoTelefone1)}"
-								event="click" update="panelConversas" />
-						</p:commandButton>
-				
-						<p:commandButton title="" rendered="#{relatorioController.aluno.contatoTelefone2 != null}"
-							value="#{relatorioController.aluno.contatoTelefone2} #{relatorioController.aluno.contatoNome2}"
-							style="font-size: 11px; width:200px">
-							<p:ajax
-								listener="#{alunoController.getMensagens(relatorioController.aluno.contatoTelefone2)}"
-								event="click" update="panelConversas" />
-						</p:commandButton>
-				
-						<p:commandButton title="" rendered="#{relatorioController.aluno.contatoTelefone3 != null}"
-							value="#{relatorioController.aluno.contatoTelefone3} #{relatorioController.aluno.contatoNome3}"
-							style="font-size: 11px; width:200px">
-							<p:ajax
-								listener="#{alunoController.getMensagens(relatorioController.aluno.contatoTelefone3)}"
-								event="click" update="panelConversas" />
-						</p:commandButton>
-				
-						<p:commandButton title="" rendered="#{relatorioController.aluno.contatoTelefone4 != null}"
-							value="#{relatorioController.aluno.contatoTelefone4} #{relatorioController.aluno.contatoNome4}"
-							style="font-size: 11px; width:200px">
-							<p:ajax
-								listener="#{alunoController.getMensagens(relatorioController.aluno.contatoTelefone4)}"
-								event="click" update="panelConversas" />
-						</p:commandButton>
-				
-						<p:commandButton title=""
-							value="#{relatorioController.aluno.contatoTelefone5} #{relatorioController.aluno.contatoNome5}"
-							style="font-size: 11px; width:200px" rendered="#{relatorioController.aluno.contatoTelefone5 != null}">
-							<p:ajax
-								listener="#{alunoController.getMensagens(relatorioController.aluno.contatoTelefone5)}"
-								event="click" update="panelConversas" />
-						</p:commandButton>
-					</h:panelGrid>
-						<hr />
-					
-						<br />
-						<br />
-					<p:panelGrid id="panelMensagens">
-						<ui:repeat  value="#{alunoController.getListaMensagens()}"
-							var="mensagem">
-							
-							<h:panelGrid  id="panelX" rendered="#{mensagem.primeiro}"	style="background: lightgray;width:90%">
-								<h:outputText value="#{mensagem.text}" style="background: lightgray;"/>
-							</h:panelGrid>
-				
-							<h:panelGrid rendered="#{not mensagem.primeiro}" style="float: right;width:90%;text-align: end;" >
-								<h:outputText value="#{mensagem.text}" />
-								
-							</h:panelGrid>
-				
-						</ui:repeat>
-						                 
-				
-					</p:panelGrid>
-				
-				
-	
-			</h:panelGrid>
- 	 		</p>
-	</p:dialog>			
-		
+		<p:dialog header="Conversas WhatsApp" widgetVar="dlg1" height="560" width="850" showEffect="fade" modal="true">
+			<h:panelGroup id="panelConversas" layout="block" style="width:100%">
+
+				<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+					<p:commandButton rendered="#{alunoController.alunoConversa != null}"
+						value="#{alunoController.alunoConversa.contatoTelefone1} #{alunoController.alunoConversa.contatoNome1}"
+						style="font-size:11px; width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+						update="panelConversas"
+						action="#{alunoController.getMensagens(alunoController.alunoConversa.contatoTelefone1)}" />
+					<p:commandButton rendered="#{alunoController.alunoConversa != null and alunoController.alunoConversa.contatoTelefone2 != null}"
+						value="#{alunoController.alunoConversa.contatoTelefone2} #{alunoController.alunoConversa.contatoNome2}"
+						style="font-size:11px; width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+						update="panelConversas"
+						action="#{alunoController.getMensagens(alunoController.alunoConversa.contatoTelefone2)}" />
+					<p:commandButton rendered="#{alunoController.alunoConversa != null and alunoController.alunoConversa.contatoTelefone3 != null}"
+						value="#{alunoController.alunoConversa.contatoTelefone3} #{alunoController.alunoConversa.contatoNome3}"
+						style="font-size:11px; width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+						update="panelConversas"
+						action="#{alunoController.getMensagens(alunoController.alunoConversa.contatoTelefone3)}" />
+					<p:commandButton rendered="#{alunoController.alunoConversa != null and alunoController.alunoConversa.contatoTelefone4 != null}"
+						value="#{alunoController.alunoConversa.contatoTelefone4} #{alunoController.alunoConversa.contatoNome4}"
+						style="font-size:11px; width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+						update="panelConversas"
+						action="#{alunoController.getMensagens(alunoController.alunoConversa.contatoTelefone4)}" />
+					<p:commandButton rendered="#{alunoController.alunoConversa != null and alunoController.alunoConversa.contatoTelefone5 != null}"
+						value="#{alunoController.alunoConversa.contatoTelefone5} #{alunoController.alunoConversa.contatoNome5}"
+						style="font-size:11px; width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+						update="panelConversas"
+						action="#{alunoController.getMensagens(alunoController.alunoConversa.contatoTelefone5)}" />
+				</div>
+
+				<div style="font-size:11px; font-weight:bold; color:#075e54; margin-bottom:4px;">Histórico de mensagens</div>
+				<div style="height:400px; overflow-y:auto; border:1px solid #ddd; padding:8px; background:#f5f5f5; width:100%; box-sizing:border-box;">
+					<h:outputText rendered="#{empty alunoController.listaMensagens}"
+						value="Nenhuma mensagem ainda."
+						style="color:#aaa; font-size:12px;" />
+					<ui:repeat value="#{alunoController.listaMensagens}" var="msg">
+						<h:panelGroup layout="block" rendered="#{msg.primeiro}"
+							style="background:#fff; border-radius:8px; padding:6px 10px; margin:3px 40px 3px 0; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); clear:both;">
+							<h:panelGroup rendered="#{msg.imagem}">
+								<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+									style="max-width:220px; max-height:220px; border-radius:6px; display:block;"
+									onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '&lt;span style=\'font-size:11px;color:#999;\'&gt;⚠ imagem indisponível&lt;/span&gt;');" />
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.audio}">
+								<audio controls="controls" style="max-width:220px; display:block;">
+									<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+								</audio>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.video}">
+								<video controls="controls" style="max-width:220px; border-radius:6px; display:block;">
+									<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+								</video>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.documento}">
+								<a href="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+									target="_blank" style="font-size:12px; color:#075e54;">📄 #{msg.nomeArquivo}</a>
+							</h:panelGroup>
+							<h:outputText value="#{msg.text}" rendered="#{not msg.midia}" style="font-size:12px; display:block;"/>
+							<h:outputText value="#{msg.dataFormatada}" style="font-size:10px; color:#999; display:block; text-align:right; margin-top:2px;"/>
+						</h:panelGroup>
+						<h:panelGroup layout="block" rendered="#{not msg.primeiro}"
+							style="background:#dcf8c6; border-radius:8px; padding:6px 10px; margin:3px 0 3px 40px; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); float:right; clear:both;">
+							<h:panelGroup rendered="#{msg.imagem}">
+								<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+									style="max-width:220px; max-height:220px; border-radius:6px; display:block;"
+									onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '&lt;span style=\'font-size:11px;color:#999;\'&gt;⚠ imagem indisponível&lt;/span&gt;');" />
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.audio}">
+								<audio controls="controls" style="max-width:220px; display:block;">
+									<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+								</audio>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.video}">
+								<video controls="controls" style="max-width:220px; border-radius:6px; display:block;">
+									<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+								</video>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{msg.documento}">
+								<a href="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+									target="_blank" style="font-size:12px; color:#075e54;">📄 #{msg.nomeArquivo}</a>
+							</h:panelGroup>
+							<h:outputText value="#{msg.text}" rendered="#{not msg.midia}" style="font-size:12px; display:block;"/>
+							<h:outputText value="#{msg.dataFormatada}" style="font-size:10px; color:#777; display:block; text-align:right; margin-top:2px;"/>
+						</h:panelGroup>
+						<div style="clear:both;"/>
+					</ui:repeat>
+				</div>
+
+			</h:panelGroup>
+		</p:dialog>
+
 	</ui:define>
 </ui:composition>

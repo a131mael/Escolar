@@ -242,7 +242,10 @@ public class AlunoController implements Serializable {
 	private Configuracao configuracao;
 	
 	private List<MensagemWhatsapp> mensagens = new ArrayList<>();
-	
+
+	private Aluno alunoConversa;
+	private String telefoneConversaAtual;
+
 	private boolean atual = true;
 
 	private long total = 0;
@@ -3356,10 +3359,43 @@ public class AlunoController implements Serializable {
 	
 	
 	public void getMensagens(String telefone){
+		this.telefoneConversaAtual = telefone;
 		MensagensWatiUtilitario mensagensWhats = new MensagensWatiUtilitario();
-		mensagens = mensagensWhats.getMensagens(telefone);
+		List<MensagemWhatsapp> todas = mensagensWhats.getMensagens(telefone);
+		if (todas == null) {
+			mensagens = new ArrayList<>();
+			return;
+		}
+		// eventos de "ticket" (chat aberto/fechado/atribuido pelo bot etc.) nao sao
+		// mensagens de verdade - sem esse filtro apareciam como balões vazios na conversa
+		List<MensagemWhatsapp> filtradas = new ArrayList<>();
+		for (MensagemWhatsapp m : todas) {
+			if (!m.isTicket()) {
+				filtradas.add(m);
+			}
+		}
+		mensagens = filtradas;
 	}
-	
+
+	public void abrirConversa(Aluno a) {
+		this.alunoConversa = a;
+		String tel1 = (a != null) ? a.getContatoTelefone1() : null;
+		if (tel1 != null && !tel1.trim().isEmpty()) {
+			getMensagens(tel1);
+		} else {
+			mensagens = new ArrayList<>();
+			telefoneConversaAtual = null;
+		}
+	}
+
+	public Aluno getAlunoConversa() {
+		return alunoConversa;
+	}
+
+	public String getTelefoneConversaAtual() {
+		return telefoneConversaAtual;
+	}
+
 	public List<MensagemWhatsapp> getListaMensagens(){
 		return mensagens;
 	}
