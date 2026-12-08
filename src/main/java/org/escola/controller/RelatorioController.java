@@ -1094,6 +1094,10 @@ public class RelatorioController implements Serializable {
 		return possuiMensagemEnviada(idAluno, TipoMensagem.AVISO_BOLETO_ATRASAO_MES_ALERTA_SUSPENSAO);
 	}
 
+	public boolean possuiMensagemProtesto(long idAluno){
+		return possuiMensagemEnviada(idAluno, TipoMensagem.AVISO_PROTESTO);
+	}
+
 	public void saveStatusContrato(Aluno aluno) {
 		alunoService.saveStatusCntrato(aluno, anoSelecionado);
 	}
