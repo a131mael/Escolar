@@ -144,11 +144,20 @@
 		</dependency>
 
 
-		<!-- Import the JSF API, we use provided scope as the API is included in 
+		<!-- Import the JSF API, we use provided scope as the API is included in
 			JBoss WildFly -->
 		<dependency>
 			<groupId>org.jboss.spec.javax.faces</groupId>
 			<artifactId>jboss-jsf-api_2.2_spec</artifactId>
+		</dependency>
+
+		<!-- Import the EJB API (rotina automática do WhatsApp usa @Schedule) -
+			provided porque a API é embutida no WildFly -->
+		<dependency>
+			<groupId>javax.ejb</groupId>
+			<artifactId>javax.ejb-api</artifactId>
+			<version>3.2</version>
+			<scope>provided</scope>
 		</dependency>
 
 		<!-- Now we declare any tools needed -->

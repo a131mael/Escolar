@@ -1,4 +1,4 @@
-package org.escola.rest;
+package org.escola.rotina;
 
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -6,10 +6,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+import javax.ejb.Schedule;
+import javax.ejb.Singleton;
+import javax.ejb.Startup;
+import javax.ejb.TransactionAttribute;
+import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.core.Response;
 
 import org.escolar.model.ConversaWhatsAppRecente;
 import org.escolar.service.ConversaWhatsAppRecenteService;
@@ -19,28 +22,34 @@ import br.com.aaf.base.whats.model.MensagemWhatsapp;
 import br.com.aaf.base.whats.model.MensagensWatiUtilitario;
 
 /**
- * Disparado pelo Gerenciador a cada 15min (não por requisição de usuário) pra
- * atualizar o cache de conversas recentes do WhatsApp (Favo) usado no
- * dashboard. A busca precisa rodar aqui (e não no Gerenciador/Raspberry Pi)
- * porque o Java antigo da Pi é bloqueado pelo Cloudflare da Wati (HTTP 403,
- * "error code: 1010" - bloqueio por assinatura TLS do cliente).
+ * Rotina automática que mantém o cache de conversas recentes do WhatsApp
+ * (Favo) usado no dashboard. Rodava antes disparada pelo Gerenciador (Raspberry
+ * Pi) a cada 15min, mas o Java antigo da Pi (8u65) é bloqueado pelo Cloudflare
+ * da Wati (HTTP 403 "error code: 1010" - bloqueio por assinatura TLS do
+ * cliente), então a rotina passou a viver direto aqui no Escolar.
  */
-@Path("/whatsapp")
-public class WhatsAppCacheResource {
+@Singleton
+@Startup
+public class AtualizadorConversasWhatsAppFavo {
 
 	@Inject
 	private ConversaWhatsAppRecenteService conversaWhatsAppRecenteService;
 
-	@POST
-	@Path("/atualizarCache")
-	public Response atualizarCache() {
+	@PostConstruct
+	public void init() {
+		System.out.println("ATUALIZADOR DE CONVERSAS WHATSAPP (FAVO) SUBIU");
+	}
+
+	@Schedule(minute = "*/15", hour = "*", persistent = false)
+	@TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
+	public void atualizar() {
+		System.out.println("Atualizando cache de conversas recentes do WhatsApp (Favo)......");
 		try {
 			List<ConversaWhatsAppRecente> novas = buscarConversasAtivas();
 			conversaWhatsAppRecenteService.substituirTodas(novas);
-			return Response.ok("{\"ok\":true,\"total\":" + novas.size() + "}").build();
+			System.out.println("Cache de conversas do WhatsApp (Favo) atualizado: " + novas.size() + " conversas ativas.");
 		} catch (Exception e) {
 			e.printStackTrace();
-			return Response.serverError().build();
 		}
 	}
 
