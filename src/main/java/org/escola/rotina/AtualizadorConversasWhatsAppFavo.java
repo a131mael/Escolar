@@ -71,7 +71,7 @@ public class AtualizadorConversasWhatsAppFavo {
 				continue;
 			}
 
-			List<MensagemWhatsapp> msgs = util.getMensagens(c.getPhone());
+			List<MensagemWhatsapp> msgs = util.getMensagens(paraFormatoWati(c.getPhone()));
 			contador++;
 			// a Wati limita 10 requisicoes a cada 10s - fica 1 de folga (9) e espera
 			// a janela toda passar antes de continuar
@@ -113,6 +113,21 @@ public class AtualizadorConversasWhatsAppFavo {
 			resultado.add(cr);
 		}
 		return resultado;
+	}
+
+	/**
+	 * O telefone que a Wati devolve no contato às vezes vem sem o "9" do
+	 * celular (12 dígitos em vez de 13) - e MensagensWatiUtilitario.getMensagens
+	 * trata esse tamanho como telefone "cru" do nosso sistema (sem código do
+	 * país) e duplica o "55" na frente, quebrando a busca. Aqui garantimos o
+	 * formato completo (55 + DDD + 9 + número) antes de passar adiante.
+	 */
+	private String paraFormatoWati(String telefoneBruto) {
+		String t = telefoneBruto.replaceAll("[^0-9]", "");
+		if (t.length() == 12 && t.startsWith("55")) {
+			return t.substring(0, 4) + "9" + t.substring(4);
+		}
+		return t;
 	}
 
 	private long parseIso(String iso) {
