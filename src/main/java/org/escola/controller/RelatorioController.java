@@ -21,6 +21,8 @@ import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -2188,7 +2190,7 @@ public class RelatorioController implements Serializable {
 		List<org.escola.model.ConversaRecente> resultado = new ArrayList<org.escola.model.ConversaRecente>();
 		try {
 			br.com.aaf.base.whats.model.MensagensWatiUtilitario util = new br.com.aaf.base.whats.model.MensagensWatiUtilitario();
-			List<br.com.aaf.base.whats.model.ContatoWati> contatos = util.getContatosRecentes(50);
+			List<br.com.aaf.base.whats.model.ContatoWati> contatos = util.getContatosRecentes(120);
 
 			Map<String, Aluno> mapaTelefoneAluno = new HashMap<String, Aluno>();
 			Map<String, String> mapaTelefoneResponsavel = new HashMap<String, String>();
@@ -2202,15 +2204,19 @@ public class RelatorioController implements Serializable {
 
 			int contador = 0;
 			for (br.com.aaf.base.whats.model.ContatoWati c : contatos) {
-				if (c.getPhone() == null || c.getPhone().trim().isEmpty()) {
+				if (c.getPhone() == null || c.getPhone().trim().isEmpty() || c.getPhone().toLowerCase().contains("x")) {
 					continue;
 				}
 
 				List<br.com.aaf.base.whats.model.MensagemWhatsapp> msgs = util.getMensagens(c.getPhone());
 				contador++;
-				if (contador % 8 == 0) {
+				// a Wati limita 10 requisicoes a cada 10s - fica 1 de folga (9) e espera
+				// a janela toda passar, senao as chamadas seguintes vem com 429 e a
+				// conversa some silenciosamente da lista (foi o que causava só ~11
+				// resultados com 50 contatos buscados)
+				if (contador % 9 == 0) {
 					try {
-						Thread.sleep(1500);
+						Thread.sleep(10500);
 					} catch (InterruptedException ignored) {
 					}
 				}
@@ -2236,6 +2242,7 @@ public class RelatorioController implements Serializable {
 						: ultima.getText());
 				cr.setDataFormatada(ultima.getDataFormatada());
 				cr.setNaoLida(!ultima.isOwner());
+				cr.setMomentoOrdenacao(momentoDaMensagem(ultima));
 
 				String chave = normalizarChaveTelefone(c.getPhone());
 				Aluno aluno = mapaTelefoneAluno.get(chave);
@@ -2253,7 +2260,27 @@ public class RelatorioController implements Serializable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		Collections.sort(resultado, Comparator.comparingLong(org.escola.model.ConversaRecente::getMomentoOrdenacao).reversed());
 		conversasRecentes = resultado;
+	}
+
+	/** Momento real (epoch ms) da mensagem, pra ordenar a lista por data/hora de verdade
+	 *  e nao pela ordem (so aproximada) de atividade dos contatos que vem da Wati. */
+	private long momentoDaMensagem(br.com.aaf.base.whats.model.MensagemWhatsapp msg) {
+		try {
+			long ts = Long.parseLong(msg.getTimestamp());
+			if (ts > 0) {
+				return ts * 1000L;
+			}
+		} catch (Exception ignored) {
+		}
+		try {
+			if (msg.getCreated() != null) {
+				return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(msg.getCreated().substring(0, 19)).getTime();
+			}
+		} catch (Exception ignored) {
+		}
+		return 0L;
 	}
 
 	private void registrarTelefoneConversa(Map<String, Aluno> mapaAluno, Map<String, String> mapaResponsavel,

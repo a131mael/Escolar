@@ -13,6 +13,7 @@ public class ConversaRecente implements Serializable {
 	private boolean naoLida;
 	private Long alunoId;
 	private String nomeAluno;
+	private long momentoOrdenacao;
 
 	public String getTelefone() {
 		return telefone;
@@ -68,5 +69,13 @@ public class ConversaRecente implements Serializable {
 
 	public void setNomeAluno(String nomeAluno) {
 		this.nomeAluno = nomeAluno;
+	}
+
+	public long getMomentoOrdenacao() {
+		return momentoOrdenacao;
+	}
+
+	public void setMomentoOrdenacao(long momentoOrdenacao) {
+		this.momentoOrdenacao = momentoOrdenacao;
 	}
 }
