@@ -2203,6 +2203,11 @@ public class RelatorioController implements Serializable {
 			SimpleDateFormat sdfExibicao = new SimpleDateFormat("dd/MM/yy HH:mm", new java.util.Locale("pt", "BR"));
 
 			for (org.escolar.model.ConversaWhatsAppRecente cache : conversaWhatsAppRecenteService.findAll()) {
+				// só mostra o que a pessoa mandou e ainda não respondemos -
+				// resolvido some até chegar mensagem nova
+				if (!cache.isNaoLida() || cache.isResolvido()) {
+					continue;
+				}
 				org.escola.model.ConversaRecente cr = new org.escola.model.ConversaRecente();
 				cr.setTelefone(cache.getTelefone());
 				cr.setTexto(cache.getTexto());
@@ -2227,6 +2232,28 @@ public class RelatorioController implements Serializable {
 			e.printStackTrace();
 		}
 		conversasRecentes = resultado;
+	}
+
+	/** Marca a conversa como resolvida - some da lista até chegar mensagem nova. */
+	public void marcarConversaResolvida(String telefone) {
+		conversaWhatsAppRecenteService.marcarResolvido(telefone, true);
+		conversasRecentes.removeIf(c -> telefone.equals(c.getTelefone()));
+	}
+
+	/** Envia a resposta digitada direto pela Wati (sessão já está aberta) e,
+	 *  se der certo, já marca como resolvida. */
+	public void enviarMensagemRapida(org.escola.model.ConversaRecente conv) {
+		if (conv.getRespostaRapida() == null || conv.getRespostaRapida().trim().isEmpty()) {
+			return;
+		}
+		boolean ok = br.com.aaf.base.base.EnviadorWhats.enviarMensagemLivre(conv.getTelefone(), conv.getRespostaRapida());
+		FacesContext ctx = FacesContext.getCurrentInstance();
+		if (ok) {
+			marcarConversaResolvida(conv.getTelefone());
+			ctx.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Mensagem enviada.", null));
+		} else {
+			ctx.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Não foi possível enviar a mensagem.", null));
+		}
 	}
 
 	private void registrarTelefoneConversa(Map<String, Aluno> mapaAluno, Map<String, String> mapaResponsavel,
