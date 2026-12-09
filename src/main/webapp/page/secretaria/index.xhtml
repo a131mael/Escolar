@@ -353,7 +353,7 @@
 						update="@form"
 						action="#{relatorioController.marcarConversaResolvida(conv.telefone)}" />
 					<p:commandButton value="Ver conversa" icon="pi pi-external-link" style="font-size:11px"
-						update="@all"
+						update="@form"
 						action="#{alunoController.abrirConversaRecente(conv.alunoId, conv.telefone)}"
 						oncomplete="PF('dlgConversaRecente').show();" />
 				</div>
@@ -572,8 +572,6 @@
 			<h:outputText value="#{graficosController.quantidadeAlunos}" width="60%"/>
 		</h:panelGrid>
 
-		</h:form>
-
 		<p:dialog header="Conversa WhatsApp" widgetVar="dlgConversaRecente" height="560" width="850" showEffect="fade" modal="true">
 			<h:panelGroup id="painelConversaModal" layout="block" style="width:100%">
 
@@ -665,5 +663,7 @@
 
 			</h:panelGroup>
 		</p:dialog>
+
+		</h:form>
 	</ui:define>
 </ui:composition>
