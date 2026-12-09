@@ -1,8 +1,15 @@
 package org.escola.rotina;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -17,9 +24,13 @@ import javax.inject.Inject;
 import org.escolar.model.ConversaWhatsAppRecente;
 import org.escolar.service.ConversaWhatsAppRecenteService;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import br.com.aaf.base.base.Constantes;
 import br.com.aaf.base.whats.model.ContatoWati;
 import br.com.aaf.base.whats.model.MensagemWhatsapp;
 import br.com.aaf.base.whats.model.MensagensWatiUtilitario;
+import br.com.aaf.base.whats.model.RetornoMensagemWhatsappWati;
 
 /**
  * Rotina automática que mantém o cache de conversas recentes do WhatsApp
@@ -71,7 +82,7 @@ public class AtualizadorConversasWhatsAppFavo {
 				continue;
 			}
 
-			List<MensagemWhatsapp> msgs = util.getMensagens(paraFormatoWati(c.getPhone()));
+			List<MensagemWhatsapp> msgs = buscarMensagens(c.getPhone());
 			contador++;
 			// a Wati limita 10 requisicoes a cada 10s - fica 1 de folga (9) e espera
 			// a janela toda passar antes de continuar
@@ -116,18 +127,50 @@ public class AtualizadorConversasWhatsAppFavo {
 	}
 
 	/**
-	 * O telefone que a Wati devolve no contato às vezes vem sem o "9" do
-	 * celular (12 dígitos em vez de 13) - e MensagensWatiUtilitario.getMensagens
-	 * trata esse tamanho como telefone "cru" do nosso sistema (sem código do
-	 * país) e duplica o "55" na frente, quebrando a busca. Aqui garantimos o
-	 * formato completo (55 + DDD + 9 + número) antes de passar adiante.
+	 * Busca as mensagens usando o telefone EXATAMENTE como a Wati devolveu no
+	 * contato (sem passar pelo MensagensWatiUtilitario.getMensagens, que
+	 * normaliza o telefone assumindo que é um número "cru" do nosso sistema -
+	 * alguns contatos da Wati vêm com 12 dígitos, sem o "9" do celular, e essa
+	 * normalização inseria/duplicava dígitos errado, fazendo a Wati responder
+	 * "Contact not found" pra eles mesmo sendo o número certo).
 	 */
-	private String paraFormatoWati(String telefoneBruto) {
-		String t = telefoneBruto.replaceAll("[^0-9]", "");
-		if (t.length() == 12 && t.startsWith("55")) {
-			return t.substring(0, 4) + "9" + t.substring(4);
+	private List<MensagemWhatsapp> buscarMensagens(String telefoneWati) {
+		HttpURLConnection conn = null;
+		try {
+			String numero = telefoneWati.replaceAll("[^0-9]", "");
+			String url = Constantes.URL + Constantes.getMensagensPorNumero + numero;
+			conn = (HttpURLConnection) new URL(url).openConnection();
+			conn.setRequestMethod("GET");
+			conn.setRequestProperty("Authorization", Constantes.TOKEN);
+			conn.setConnectTimeout(10000);
+			conn.setReadTimeout(15000);
+			if (conn.getResponseCode() != 200) {
+				return null;
+			}
+			StringBuilder sb = new StringBuilder();
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+				String linha;
+				while ((linha = reader.readLine()) != null) {
+					sb.append(linha);
+				}
+			}
+			ObjectMapper mapper = new ObjectMapper();
+			RetornoMensagemWhatsappWati retorno = mapper.readValue(sb.toString(), RetornoMensagemWhatsappWati.class);
+			if (!"success".equalsIgnoreCase(retorno.getResult()) || retorno.getMessages() == null || retorno.getMessages().isEmpty()) {
+				return null;
+			}
+			List<MensagemWhatsapp> mensagens = new ArrayList<MensagemWhatsapp>(
+					java.util.Arrays.asList(retorno.getMessages().get(0).getItems()));
+			Collections.sort(mensagens, Comparator.comparing(MensagemWhatsapp::getCreated));
+			return mensagens;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		} finally {
+			if (conn != null) {
+				conn.disconnect();
+			}
 		}
-		return t;
 	}
 
 	private long parseIso(String iso) {
