@@ -7,67 +7,94 @@
 	xmlns:ui="http://java.sun.com/jsf/facelets"
 	xmlns:c="http://java.sun.com/jsp/jstl/core">
 
-	<h:panelGrid columns="5" border="0">
-		<p:commandButton title=""
-			value="#{aluno.contatoTelefone1} #{aluno.contatoNome1}"
-			style="font-size: 11px; width:200px">
-			<p:ajax
-				listener="#{alunoController.getMensagens(aluno.contatoTelefone1)}"
-				event="click" update="form:tabs:panelConversas" />
-		</p:commandButton>
+	<h:panelGroup id="panelConversasAluno" layout="block" style="width:100%">
 
-		<p:commandButton title=""
-			value="#{aluno.contatoTelefone2} #{aluno.contatoNome2}"
-			style="font-size: 11px; width:200px">
-			<p:ajax
-				listener="#{alunoController.getMensagens(aluno.contatoTelefone2)}"
-				event="click" update="form:tabs:panelConversas" />
-		</p:commandButton>
+		<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+			<p:commandButton rendered="#{aluno.contatoTelefone1 != null}"
+				value="#{aluno.contatoTelefone1} #{aluno.contatoNome1}"
+				style="font-size:11px; width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+				update="panelConversasAluno"
+				action="#{alunoController.getMensagens(aluno.contatoTelefone1)}" />
+			<p:commandButton rendered="#{aluno.contatoTelefone2 != null}"
+				value="#{aluno.contatoTelefone2} #{aluno.contatoNome2}"
+				style="font-size:11px; width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+				update="panelConversasAluno"
+				action="#{alunoController.getMensagens(aluno.contatoTelefone2)}" />
+			<p:commandButton rendered="#{aluno.contatoTelefone3 != null}"
+				value="#{aluno.contatoTelefone3} #{aluno.contatoNome3}"
+				style="font-size:11px; width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+				update="panelConversasAluno"
+				action="#{alunoController.getMensagens(aluno.contatoTelefone3)}" />
+			<p:commandButton rendered="#{aluno.contatoTelefone4 != null}"
+				value="#{aluno.contatoTelefone4} #{aluno.contatoNome4}"
+				style="font-size:11px; width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+				update="panelConversasAluno"
+				action="#{alunoController.getMensagens(aluno.contatoTelefone4)}" />
+			<p:commandButton rendered="#{aluno.contatoTelefone5 != null}"
+				value="#{aluno.contatoTelefone5} #{aluno.contatoNome5}"
+				style="font-size:11px; width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+				update="panelConversasAluno"
+				action="#{alunoController.getMensagens(aluno.contatoTelefone5)}" />
+		</div>
 
-		<p:commandButton title=""
-			value="#{aluno.contatoTelefone3} #{aluno.contatoNome3}"
-			style="font-size: 11px; width:200px">
-			<p:ajax
-				listener="#{alunoController.getMensagens(aluno.contatoTelefone3)}"
-				event="click" update="form:tabs:panelConversas" />
-		</p:commandButton>
+		<div style="font-size:11px; font-weight:bold; color:#075e54; margin-bottom:4px;">Histórico de mensagens</div>
+		<div style="height:420px; overflow-y:auto; border:1px solid #ddd; padding:8px; background:#f5f5f5; width:100%; box-sizing:border-box;">
+			<h:outputText rendered="#{empty alunoController.listaMensagens}"
+				value="Nenhuma mensagem ainda."
+				style="color:#aaa; font-size:12px;" />
+			<ui:repeat value="#{alunoController.listaMensagens}" var="msg">
+				<h:panelGroup layout="block" rendered="#{not msg.primeiro}"
+					style="background:#fff; border-radius:8px; padding:6px 10px; margin:3px 40px 3px 0; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); clear:both;">
+					<h:panelGroup rendered="#{msg.imagem}">
+						<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+							style="max-width:220px; max-height:220px; border-radius:6px; display:block;"
+							onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '&lt;span style=\'font-size:11px;color:#999;\'&gt;⚠ imagem indisponível&lt;/span&gt;');" />
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.audio}">
+						<audio controls="controls" style="max-width:220px; display:block;">
+							<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+						</audio>
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.video}">
+						<video controls="controls" style="max-width:220px; border-radius:6px; display:block;">
+							<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+						</video>
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.documento}">
+						<a href="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+							target="_blank" style="font-size:12px; color:#075e54;">📄 #{msg.nomeArquivo}</a>
+					</h:panelGroup>
+					<h:outputText value="#{msg.text}" rendered="#{not msg.midia}" style="font-size:12px; display:block;"/>
+					<h:outputText value="#{msg.dataFormatada}" style="font-size:10px; color:#999; display:block; text-align:right; margin-top:2px;"/>
+				</h:panelGroup>
+				<h:panelGroup layout="block" rendered="#{msg.primeiro}"
+					style="background:#dcf8c6; border-radius:8px; padding:6px 10px; margin:3px 0 3px 40px; word-wrap:break-word; box-shadow:0 1px 2px rgba(0,0,0,0.1); float:right; clear:both;">
+					<h:panelGroup rendered="#{msg.imagem}">
+						<img src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+							style="max-width:220px; max-height:220px; border-radius:6px; display:block;"
+							onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '&lt;span style=\'font-size:11px;color:#999;\'&gt;⚠ imagem indisponível&lt;/span&gt;');" />
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.audio}">
+						<audio controls="controls" style="max-width:220px; display:block;">
+							<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+						</audio>
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.video}">
+						<video controls="controls" style="max-width:220px; border-radius:6px; display:block;">
+							<source src="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}" />
+						</video>
+					</h:panelGroup>
+					<h:panelGroup rendered="#{msg.documento}">
+						<a href="#{request.contextPath}/rest/whatsapp/midia?fileName=#{msg.data}"
+							target="_blank" style="font-size:12px; color:#075e54;">📄 #{msg.nomeArquivo}</a>
+					</h:panelGroup>
+					<h:outputText value="#{msg.text}" rendered="#{not msg.midia}" style="font-size:12px; display:block;"/>
+					<h:outputText value="#{msg.dataFormatada}" style="font-size:10px; color:#777; display:block; text-align:right; margin-top:2px;"/>
+				</h:panelGroup>
+				<div style="clear:both;"/>
+			</ui:repeat>
+		</div>
 
-		<p:commandButton title=""
-			value="#{aluno.contatoTelefone4} #{aluno.contatoNome4}"
-			style="font-size: 11px; width:200px">
-			<p:ajax
-				listener="#{alunoController.getMensagens(aluno.contatoTelefone4)}"
-				event="click" update="form:tabs:panelConversas" />
-		</p:commandButton>
-
-		<p:commandButton title=""
-			value="#{aluno.contatoTelefone5} #{aluno.contatoNome5}"
-			style="font-size: 11px; width:200px">
-			<p:ajax
-				listener="#{alunoController.getMensagens(aluno.contatoTelefone5)}"
-				event="click" update="form:tabs:panelConversas" />
-		</p:commandButton>
-	</h:panelGrid>
-	<hr />
-
-	<br />
-	<br />
-	<p:panelGrid id="panelMensagens">
-		<ui:repeat  value="#{alunoController.getListaMensagens()}"
-			var="mensagem">
-			
-			<h:panelGrid  id="panelX" rendered="#{mensagem.primeiro}"	style="background: lightgray;width:100%">
-				<h:outputText value="#{mensagem.text}" style="background: lightgray;"/>
-			</h:panelGrid>
-
-			<h:panelGrid rendered="#{not mensagem.primeiro}" style="float: right;width:100%;text-align: end;" >
-				<h:outputText value="#{mensagem.text}" />
-				
-			</h:panelGrid>
-
-		</ui:repeat>
-		                 
-
-	</p:panelGrid>
+	</h:panelGroup>
 
 </ui:composition>
