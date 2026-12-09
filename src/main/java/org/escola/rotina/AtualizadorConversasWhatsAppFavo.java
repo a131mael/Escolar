@@ -119,7 +119,12 @@ public class AtualizadorConversasWhatsAppFavo {
 					? ("[" + (ultima.isImagem() ? "imagem" : ultima.isAudio() ? "áudio" : ultima.isVideo() ? "vídeo" : "documento") + "]")
 					: ultima.getText());
 			cr.setMomento(momentoMensagem > 0 ? new Date(momentoMensagem) : new Date());
-			cr.setNaoLida(!ultima.isOwner());
+			// mensagem automática/template (ex: cobrança, aviso de protesto) sempre foi
+			// enviada por nós, mas a Wati devolve "owner": null nesse eventType - o
+			// Jackson transforma null em false (campo primitivo), fazendo parecer que
+			// foi a pessoa que mandou quando na verdade fomos nós
+			boolean enviadoPorNos = ultima.isOwner() || "broadcastMessage".equalsIgnoreCase(ultima.getEventType());
+			cr.setNaoLida(!enviadoPorNos);
 			cr.setAtualizadoEm(new Date());
 			resultado.add(cr);
 		}
