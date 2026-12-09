@@ -2166,6 +2166,116 @@ public class RelatorioController implements Serializable {
 		relatorioService.descancelarPedido(pedido.getId());
 	}
 
+	private List<org.escola.model.ConversaRecente> conversasRecentes = new ArrayList<org.escola.model.ConversaRecente>();
+
+	public List<org.escola.model.ConversaRecente> getConversasRecentes() {
+		return conversasRecentes;
+	}
+
+	/**
+	 * Busca os contatos mais ativos recentemente na Wati (getContacts, já vem
+	 * ordenado por atividade) e, pra cada um, a última mensagem real (ignorando
+	 * eventos de "ticket"). Marca como não lida quando a última mensagem foi do
+	 * contato e ainda não respondemos. Cruza o telefone com o cadastro de alunos
+	 * pra mostrar o nome do responsável e da criança em vez do nome cru da Wati.
+	 *
+	 * Ação manual (botão) e não automática no carregamento da tela: a API da
+	 * Wati limita a 10 requisições a cada 10s, e aqui fazemos 1 chamada de
+	 * getMessages por contato - com várias dezenas de contatos ativos isso leva
+	 * uns bons segundos.
+	 */
+	public void atualizarConversasRecentes() {
+		List<org.escola.model.ConversaRecente> resultado = new ArrayList<org.escola.model.ConversaRecente>();
+		try {
+			br.com.aaf.base.whats.model.MensagensWatiUtilitario util = new br.com.aaf.base.whats.model.MensagensWatiUtilitario();
+			List<br.com.aaf.base.whats.model.ContatoWati> contatos = util.getContatosRecentes(50);
+
+			Map<String, Aluno> mapaTelefoneAluno = new HashMap<String, Aluno>();
+			Map<String, String> mapaTelefoneResponsavel = new HashMap<String, String>();
+			for (Aluno a : alunoService.findAll()) {
+				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone1(), a.getContatoNome1(), a);
+				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone2(), a.getContatoNome2(), a);
+				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone3(), a.getContatoNome3(), a);
+				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone4(), a.getContatoNome4(), a);
+				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone5(), a.getContatoNome5(), a);
+			}
+
+			int contador = 0;
+			for (br.com.aaf.base.whats.model.ContatoWati c : contatos) {
+				if (c.getPhone() == null || c.getPhone().trim().isEmpty()) {
+					continue;
+				}
+
+				List<br.com.aaf.base.whats.model.MensagemWhatsapp> msgs = util.getMensagens(c.getPhone());
+				contador++;
+				if (contador % 8 == 0) {
+					try {
+						Thread.sleep(1500);
+					} catch (InterruptedException ignored) {
+					}
+				}
+				if (msgs == null || msgs.isEmpty()) {
+					continue;
+				}
+
+				br.com.aaf.base.whats.model.MensagemWhatsapp ultima = null;
+				for (int i = msgs.size() - 1; i >= 0; i--) {
+					if (!msgs.get(i).isTicket()) {
+						ultima = msgs.get(i);
+						break;
+					}
+				}
+				if (ultima == null) {
+					continue;
+				}
+
+				org.escola.model.ConversaRecente cr = new org.escola.model.ConversaRecente();
+				cr.setTelefone(c.getPhone());
+				cr.setTexto(ultima.isMidia()
+						? ("[" + (ultima.isImagem() ? "imagem" : ultima.isAudio() ? "áudio" : ultima.isVideo() ? "vídeo" : "documento") + "]")
+						: ultima.getText());
+				cr.setDataFormatada(ultima.getDataFormatada());
+				cr.setNaoLida(!ultima.isOwner());
+
+				String chave = normalizarChaveTelefone(c.getPhone());
+				Aluno aluno = mapaTelefoneAluno.get(chave);
+				String nomeResponsavel = mapaTelefoneResponsavel.get(chave);
+				if (aluno != null) {
+					cr.setAlunoId(aluno.getId());
+					cr.setNomeAluno(aluno.getNomeAluno());
+					cr.setNomeContato(nomeResponsavel != null ? nomeResponsavel : c.getFullName());
+				} else {
+					cr.setNomeContato(c.getFullName());
+				}
+
+				resultado.add(cr);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		conversasRecentes = resultado;
+	}
+
+	private void registrarTelefoneConversa(Map<String, Aluno> mapaAluno, Map<String, String> mapaResponsavel,
+			String telefone, String nomeResponsavel, Aluno aluno) {
+		String chave = normalizarChaveTelefone(telefone);
+		if (chave != null) {
+			mapaAluno.put(chave, aluno);
+			mapaResponsavel.put(chave, nomeResponsavel);
+		}
+	}
+
+	private String normalizarChaveTelefone(String telefone) {
+		if (telefone == null) {
+			return null;
+		}
+		String digitos = telefone.replaceAll("\\D", "");
+		if (digitos.length() < 8) {
+			return null;
+		}
+		return digitos.substring(digitos.length() - 8);
+	}
+
 	public StatusContratoEnum getStatusContrato() {
 		return statusContrato;
 	}

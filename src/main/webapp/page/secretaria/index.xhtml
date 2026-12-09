@@ -6,10 +6,43 @@
 	template="/WEB-INF/templates/templateADM.xhtml">
 
 	<ui:define name="content">
-		<h:form style="width:100%; border:none" 
+		<h:form style="width:100%; border:none"
 		rendered="#{authController.hasPermission(authController.administrador
 		,authController.secretaria,authController.dono)}">
-		
+
+		<p:panel id="painelConversasRecentes" header="Conversas recentes (WhatsApp)" style="width:100%; margin-bottom:10px">
+			<p:commandButton value="Atualizar conversas" icon="ui-icon-refresh"
+				update="painelConversasRecentes"
+				action="#{relatorioController.atualizarConversasRecentes()}" />
+			<h:outputText value=" (pode levar alguns segundos)" style="font-size:11px; color:#888; margin-left:6px;" />
+			<p:dataTable value="#{relatorioController.conversasRecentes}" var="conv"
+				emptyMessage="Clique em &quot;Atualizar conversas&quot; para carregar as conversas mais recentes do WhatsApp."
+				style="width:100%; margin-top:8px"
+				rowStyleClass="#{conv.naoLida ? 'linha-conversa-nao-lida' : null}">
+				<p:column headerText="Contato" style="width:18%">
+					<h:outputText value="#{conv.nomeContato}" />
+				</p:column>
+				<p:column headerText="Criança" style="width:16%">
+					<h:commandLink rendered="#{conv.alunoId != null}" action="#{alunoController.editar(conv.alunoId)}" value="#{conv.nomeAluno}" />
+				</p:column>
+				<p:column headerText="Telefone" style="width:12%">
+					<h:outputText value="#{conv.telefone}" />
+				</p:column>
+				<p:column headerText="Última mensagem">
+					<h:outputText value="#{conv.texto}" />
+				</p:column>
+				<p:column headerText="Quando" style="width:10%">
+					<h:outputText value="#{conv.dataFormatada}" />
+				</p:column>
+				<p:column headerText="Status" style="width:10%">
+					<h:outputText value="● Não lida" rendered="#{conv.naoLida}" style="color:#c0392b; font-weight:bold;" />
+					<h:outputText value="Respondida" rendered="#{not conv.naoLida}" style="color:#27ae60;" />
+				</p:column>
+			</p:dataTable>
+		</p:panel>
+
+		<br/>
+
 		<h:panelGrid columns="4" width="100%">
 			<h:outputLabel value="Ano: " style="font-size: 13px;float: right; width:180px" />
 			<p:selectOneMenu style="width: 256px;" value="#{relatorioController.anoSelecionado}">
