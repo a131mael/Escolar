@@ -307,6 +307,11 @@ Using new CSS3 selectors for styling
   background: #ffffff;
 }
 
+.linha-conversa-nao-lida {
+  background: #fdecea !important;
+  font-weight: bold;
+}
+
 .simpletablestyle td a:hover {
   color:#3883ce;
   text-decoration:none; 
