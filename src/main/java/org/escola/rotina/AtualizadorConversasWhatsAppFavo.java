@@ -155,6 +155,9 @@ public class AtualizadorConversasWhatsAppFavo {
 				}
 			}
 			ObjectMapper mapper = new ObjectMapper();
+			// a Wati devolve "messages" como um objeto único, não uma lista -
+			// sem isso o Jackson não consegue encaixar no List<...> do DTO
+			mapper.enable(com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 			RetornoMensagemWhatsappWati retorno = mapper.readValue(sb.toString(), RetornoMensagemWhatsappWati.class);
 			if (!"success".equalsIgnoreCase(retorno.getResult()) || retorno.getMessages() == null || retorno.getMessages().isEmpty()) {
 				return null;
