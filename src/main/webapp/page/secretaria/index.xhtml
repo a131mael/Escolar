@@ -314,33 +314,41 @@
 	<br/>
 
 	<p:panel id="painelConversasRecentes" header="Conversas recentes (WhatsApp)" style="width:100%; margin-bottom:10px">
+		<p:growl id="growlConversas" showDetail="true" />
 		<p:commandButton value="Atualizar conversas" icon="ui-icon-refresh"
 			update="painelConversasRecentes"
 			action="#{relatorioController.atualizarConversasRecentes()}" />
-		<h:outputText value=" (atualizado automaticamente a cada 15 minutos)" style="font-size:11px; color:#888; margin-left:6px;" />
+		<h:outputText value=" (atualizado automaticamente a cada 15 minutos - mostra só quem mandou mensagem e ainda não foi respondido)" style="font-size:11px; color:#888; margin-left:6px;" />
 		<p:dataTable value="#{relatorioController.conversasRecentes}" var="conv"
-			emptyMessage="Nenhuma conversa ativa nas últimas 24h."
+			emptyMessage="Nenhuma conversa pendente de resposta."
 			paginator="true" rows="20" paginatorPosition="bottom"
 			style="width:100%; margin-top:8px"
-			rowStyleClass="#{conv.naoLida ? 'linha-conversa-nao-lida' : null}">
-			<p:column headerText="Contato" style="width:18%">
+			rowStyleClass="linha-conversa-nao-lida">
+			<p:column headerText="Contato" style="width:14%">
 				<h:outputText value="#{conv.nomeContato}" />
 			</p:column>
-			<p:column headerText="Criança" style="width:16%">
+			<p:column headerText="Criança" style="width:12%">
 				<h:commandLink rendered="#{conv.alunoId != null}" action="#{alunoController.editar(conv.alunoId)}" value="#{conv.nomeAluno}" />
 			</p:column>
-			<p:column headerText="Telefone" style="width:12%">
+			<p:column headerText="Telefone" style="width:10%">
 				<h:outputText value="#{conv.telefone}" />
 			</p:column>
-			<p:column headerText="Última mensagem">
+			<p:column headerText="Última mensagem" style="width:18%">
 				<h:outputText value="#{conv.texto}" />
 			</p:column>
-			<p:column headerText="Quando" style="width:10%">
+			<p:column headerText="Quando" style="width:8%">
 				<h:outputText value="#{conv.dataFormatada}" />
 			</p:column>
-			<p:column headerText="Status" style="width:10%">
-				<h:outputText value="● Não lida" rendered="#{conv.naoLida}" style="color:#c0392b; font-weight:bold;" />
-				<h:outputText value="Respondida" rendered="#{not conv.naoLida}" style="color:#27ae60;" />
+			<p:column headerText="Responder" style="width:26%">
+				<p:inputText value="#{conv.respostaRapida}" style="width:100%; margin-bottom:4px" placeholder="Digite a resposta..." />
+				<p:commandButton value="Enviar" icon="ui-icon-mail-closed" style="font-size:11px"
+					update="painelConversasRecentes"
+					action="#{relatorioController.enviarMensagemRapida(conv)}" />
+			</p:column>
+			<p:column headerText="Ações" style="width:12%">
+				<p:commandButton value="Resolvido" icon="ui-icon-check" style="font-size:11px"
+					update="painelConversasRecentes"
+					action="#{relatorioController.marcarConversaResolvida(conv.telefone)}" />
 			</p:column>
 		</p:dataTable>
 	</p:panel>
