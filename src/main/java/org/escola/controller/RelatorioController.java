@@ -89,6 +89,9 @@ public class RelatorioController implements Serializable {
 	private MensagemAlunoService mensagemAlunoService;
 
 	@Inject
+	private org.escolar.service.ConversaWhatsAppRecenteService conversaWhatsAppRecenteService;
+
+	@Inject
 	private ConfiguracaoService configuracaoService;
 
 	private Configuracao configuracao;
@@ -134,11 +137,11 @@ public class RelatorioController implements Serializable {
 			mesSelecionadoRelatorio = (Integer) obj3;
 		} else {
 			Calendar c = Calendar.getInstance();
-			
+
 			mesSelecionadoRelatorio = c.get(Calendar.MONTH)+1;
 		}
-		
-		
+
+		atualizarConversasRecentes();
 
 	}
 
@@ -2175,23 +2178,18 @@ public class RelatorioController implements Serializable {
 	}
 
 	/**
-	 * Busca os contatos mais ativos recentemente na Wati (getContacts, já vem
-	 * ordenado por atividade) e, pra cada um, a última mensagem real (ignorando
-	 * eventos de "ticket"). Marca como não lida quando a última mensagem foi do
-	 * contato e ainda não respondemos. Cruza o telefone com o cadastro de alunos
-	 * pra mostrar o nome do responsável e da criança em vez do nome cru da Wati.
+	 * Le o cache de conversas ativas do WhatsApp (tabela conversa_whatsapp_recente,
+	 * mantida pelo Gerenciador a cada 15min - ver AtualizadorConversasWhatsAppFavo).
+	 * Cruza o telefone com o cadastro de alunos pra mostrar o nome do responsável
+	 * e da criança em vez do nome cru da Wati.
 	 *
-	 * Ação manual (botão) e não automática no carregamento da tela: a API da
-	 * Wati limita a 10 requisições a cada 10s, e aqui fazemos 1 chamada de
-	 * getMessages por contato - com várias dezenas de contatos ativos isso leva
-	 * uns bons segundos.
+	 * Virou uma simples leitura de banco (rápida) - antes chamava a Wati direto
+	 * aqui, o que levava minutos (rate limit de 10 req/10s da Wati) e podia
+	 * travar a tela inteira numa requisição HTTP só.
 	 */
 	public void atualizarConversasRecentes() {
 		List<org.escola.model.ConversaRecente> resultado = new ArrayList<org.escola.model.ConversaRecente>();
 		try {
-			br.com.aaf.base.whats.model.MensagensWatiUtilitario util = new br.com.aaf.base.whats.model.MensagensWatiUtilitario();
-			List<br.com.aaf.base.whats.model.ContatoWati> contatos = util.getContatosRecentes(120);
-
 			Map<String, Aluno> mapaTelefoneAluno = new HashMap<String, Aluno>();
 			Map<String, String> mapaTelefoneResponsavel = new HashMap<String, String>();
 			for (Aluno a : alunoService.findAll()) {
@@ -2202,57 +2200,25 @@ public class RelatorioController implements Serializable {
 				registrarTelefoneConversa(mapaTelefoneAluno, mapaTelefoneResponsavel, a.getContatoTelefone5(), a.getContatoNome5(), a);
 			}
 
-			int contador = 0;
-			for (br.com.aaf.base.whats.model.ContatoWati c : contatos) {
-				if (c.getPhone() == null || c.getPhone().trim().isEmpty() || c.getPhone().toLowerCase().contains("x")) {
-					continue;
-				}
+			SimpleDateFormat sdfExibicao = new SimpleDateFormat("dd/MM/yy HH:mm", new java.util.Locale("pt", "BR"));
 
-				List<br.com.aaf.base.whats.model.MensagemWhatsapp> msgs = util.getMensagens(c.getPhone());
-				contador++;
-				// a Wati limita 10 requisicoes a cada 10s - fica 1 de folga (9) e espera
-				// a janela toda passar, senao as chamadas seguintes vem com 429 e a
-				// conversa some silenciosamente da lista (foi o que causava só ~11
-				// resultados com 50 contatos buscados)
-				if (contador % 9 == 0) {
-					try {
-						Thread.sleep(10500);
-					} catch (InterruptedException ignored) {
-					}
-				}
-				if (msgs == null || msgs.isEmpty()) {
-					continue;
-				}
-
-				br.com.aaf.base.whats.model.MensagemWhatsapp ultima = null;
-				for (int i = msgs.size() - 1; i >= 0; i--) {
-					if (!msgs.get(i).isTicket()) {
-						ultima = msgs.get(i);
-						break;
-					}
-				}
-				if (ultima == null) {
-					continue;
-				}
-
+			for (org.escolar.model.ConversaWhatsAppRecente cache : conversaWhatsAppRecenteService.findAll()) {
 				org.escola.model.ConversaRecente cr = new org.escola.model.ConversaRecente();
-				cr.setTelefone(c.getPhone());
-				cr.setTexto(ultima.isMidia()
-						? ("[" + (ultima.isImagem() ? "imagem" : ultima.isAudio() ? "áudio" : ultima.isVideo() ? "vídeo" : "documento") + "]")
-						: ultima.getText());
-				cr.setDataFormatada(ultima.getDataFormatada());
-				cr.setNaoLida(!ultima.isOwner());
-				cr.setMomentoOrdenacao(momentoDaMensagem(ultima));
+				cr.setTelefone(cache.getTelefone());
+				cr.setTexto(cache.getTexto());
+				cr.setDataFormatada(cache.getMomento() != null ? sdfExibicao.format(cache.getMomento()) : "");
+				cr.setNaoLida(cache.isNaoLida());
+				cr.setMomentoOrdenacao(cache.getMomento() != null ? cache.getMomento().getTime() : 0L);
 
-				String chave = normalizarChaveTelefone(c.getPhone());
+				String chave = normalizarChaveTelefone(cache.getTelefone());
 				Aluno aluno = mapaTelefoneAluno.get(chave);
 				String nomeResponsavel = mapaTelefoneResponsavel.get(chave);
 				if (aluno != null) {
 					cr.setAlunoId(aluno.getId());
 					cr.setNomeAluno(aluno.getNomeAluno());
-					cr.setNomeContato(nomeResponsavel != null ? nomeResponsavel : c.getFullName());
+					cr.setNomeContato(nomeResponsavel != null ? nomeResponsavel : cache.getNomeContato());
 				} else {
-					cr.setNomeContato(c.getFullName());
+					cr.setNomeContato(cache.getNomeContato());
 				}
 
 				resultado.add(cr);
@@ -2260,27 +2226,7 @@ public class RelatorioController implements Serializable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Collections.sort(resultado, Comparator.comparingLong(org.escola.model.ConversaRecente::getMomentoOrdenacao).reversed());
 		conversasRecentes = resultado;
-	}
-
-	/** Momento real (epoch ms) da mensagem, pra ordenar a lista por data/hora de verdade
-	 *  e nao pela ordem (so aproximada) de atividade dos contatos que vem da Wati. */
-	private long momentoDaMensagem(br.com.aaf.base.whats.model.MensagemWhatsapp msg) {
-		try {
-			long ts = Long.parseLong(msg.getTimestamp());
-			if (ts > 0) {
-				return ts * 1000L;
-			}
-		} catch (Exception ignored) {
-		}
-		try {
-			if (msg.getCreated() != null) {
-				return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(msg.getCreated().substring(0, 19)).getTime();
-			}
-		} catch (Exception ignored) {
-		}
-		return 0L;
 	}
 
 	private void registrarTelefoneConversa(Map<String, Aluno> mapaAluno, Map<String, String> mapaResponsavel,

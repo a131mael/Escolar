@@ -317,9 +317,9 @@
 		<p:commandButton value="Atualizar conversas" icon="ui-icon-refresh"
 			update="painelConversasRecentes"
 			action="#{relatorioController.atualizarConversasRecentes()}" />
-		<h:outputText value=" (pode levar 1-2 minutos — a API da Wati limita o número de consultas por segundo)" style="font-size:11px; color:#888; margin-left:6px;" />
+		<h:outputText value=" (atualizado automaticamente a cada 15 minutos)" style="font-size:11px; color:#888; margin-left:6px;" />
 		<p:dataTable value="#{relatorioController.conversasRecentes}" var="conv"
-			emptyMessage="Clique em &quot;Atualizar conversas&quot; para carregar as conversas mais recentes do WhatsApp."
+			emptyMessage="Nenhuma conversa ativa nas últimas 24h."
 			paginator="true" rows="20" paginatorPosition="bottom"
 			style="width:100%; margin-top:8px"
 			rowStyleClass="#{conv.naoLida ? 'linha-conversa-nao-lida' : null}">
