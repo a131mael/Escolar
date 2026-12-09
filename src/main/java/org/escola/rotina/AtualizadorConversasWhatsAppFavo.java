@@ -51,7 +51,7 @@ public class AtualizadorConversasWhatsAppFavo {
 		System.out.println("ATUALIZADOR DE CONVERSAS WHATSAPP (FAVO) SUBIU");
 	}
 
-	@Schedule(minute = "*/15", hour = "*", persistent = false)
+	@Schedule(minute = "*/2", hour = "*", persistent = false) // TEMPORARIO pra debug - voltar pra */15
 	@TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 	public void atualizar() {
 		System.out.println("Atualizando cache de conversas recentes do WhatsApp (Favo)......");
