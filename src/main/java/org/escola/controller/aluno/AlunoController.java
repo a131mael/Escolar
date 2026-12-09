@@ -3388,6 +3388,37 @@ public class AlunoController implements Serializable {
 		}
 	}
 
+	/**
+	 * Abre a conversa a partir de uma linha da lista "Conversas recentes
+	 * (WhatsApp)" do Secretaria - quando tem aluno vinculado, usa o fluxo
+	 * normal (telefone cru do cadastro, com os botões de trocar contato);
+	 * senão usa o telefone exatamente como veio da Wati, sem normalizar.
+	 */
+	public void abrirConversaRecente(Long alunoId, String telefoneWati) {
+		if (alunoId != null) {
+			Aluno a = alunoService.findById(alunoId);
+			if (a != null) {
+				abrirConversa(a);
+				return;
+			}
+		}
+		this.alunoConversa = null;
+		this.telefoneConversaAtual = telefoneWati;
+		MensagensWatiUtilitario mensagensWhats = new MensagensWatiUtilitario();
+		List<MensagemWhatsapp> todas = mensagensWhats.getMensagensSemNormalizar(telefoneWati);
+		if (todas == null) {
+			mensagens = new ArrayList<>();
+			return;
+		}
+		List<MensagemWhatsapp> filtradas = new ArrayList<>();
+		for (MensagemWhatsapp m : todas) {
+			if (!m.isTicket()) {
+				filtradas.add(m);
+			}
+		}
+		mensagens = filtradas;
+	}
+
 	public Aluno getAlunoConversa() {
 		return alunoConversa;
 	}
