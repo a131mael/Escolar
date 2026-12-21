@@ -105,6 +105,9 @@ public class RelatorioController implements Serializable {
 	@Inject
 	private SicoobBoletoService sicoobBoletoService;
 
+	@Inject
+	private org.escolar.service.DevedorService devedorService;
+
 	private Aluno aluno;
 	
 	private Boleto boleto;
@@ -1751,6 +1754,25 @@ public class RelatorioController implements Serializable {
 						"Aviso de envio para cartório/SPC enviado com sucesso para  " + telefone));
 			}
 		}
+	}
+
+	/**
+	 * Botao "Enviar pra Cartorio" da tela de devedores - diferente do botao de
+	 * mensagem (enviarMensagemCobrancaProtesto), esse nao manda WhatsApp: so
+	 * marca o contrato como protestado/enviado pra cobranca CDL (mesmos campos
+	 * que a tela protestos.xhtml usa pra listar quem esta nessa fila), usando o
+	 * mesmo metodo que o fluxo manual de protesto ja usa (DevedorService.
+	 * enviarParaProtesto()).
+	 */
+	public void enviarContratoParaCartorio(ContratoAluno contrato) {
+		if (contrato == null) {
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso",
+					"Boleto sem contrato associado."));
+			return;
+		}
+		devedorService.enviarParaProtesto(contrato);
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+				"Contrato nº " + contrato.getNumero() + " marcado como protestado e enviado pra fila do cartório."));
 	}
 
 	public void enviarMensagemFaltaPagamento(long idAluno) {
