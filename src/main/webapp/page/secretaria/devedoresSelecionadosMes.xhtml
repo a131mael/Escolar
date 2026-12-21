@@ -219,6 +219,7 @@
 							<h:outputText value="Mensg Protesto" />
 						</f:facet>
 
+						<div style="display:flex; align-items:center; gap:6px; justify-content:center;">
 							<p:commandLink label="Mensg Protesto" update="tbl"
 											action="#{relatorioController.enviarMensagemAvisoProtesto(professorTab.pagador.id)}" >
 								<p:confirm header="Confirmação"
@@ -226,6 +227,17 @@
 										   icon="ui-icon-alert" />
 								<h:graphicImage name="/gfx/whatsapp.png" width="28px" height="28px"/>
 							</p:commandLink>
+
+							<p:commandLink label="Enviar Cartório/SPC" update="tbl"
+											action="#{relatorioController.enviarMensagemCobrancaProtesto(professorTab.pagador.id)}"
+											title="Envio de cobrança para cartório/SPC (template envio_cobranca_protesto)"
+											style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:#c0392b;">
+								<p:confirm header="Confirmação"
+										   message="Enviar aviso de envio para cartório/SPC (template envio_cobranca_protesto) para #{professorTab.pagador.nomeAluno}?"
+										   icon="ui-icon-alert" />
+								<i class="pi pi-exclamation-triangle" style="color:#fff; font-size:14px;"></i>
+							</p:commandLink>
+						</div>
 					</p:column>
 
 					<p:column style="text-align: center; width:6%"

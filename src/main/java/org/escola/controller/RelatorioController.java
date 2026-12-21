@@ -1698,6 +1698,61 @@ public class RelatorioController implements Serializable {
 		}
 	}
 
+	public void enviarMensagemCobrancaProtesto(long idAluno) {
+		Aluno aluno = alunoService.findById(idAluno);
+		List<Parametro> parametros = new ArrayList<Parametro>();
+		String mensagemCobrancaProtesto = "Olá, devido a falta falta de acordo estamos enviando a sua divida "
+				+ "para protesto em cartório e também cadastro junto ao sistema de proteção de crédito. "
+				+ "att. Favo de Mel transporte Escolar,";
+
+		List<String> telefones = aluno.contatosWhatsValido();
+
+		// mesmo fallback do enviarMensagemAvisoProtesto.
+		if (telefones == null || telefones.isEmpty()) {
+			telefones = new ArrayList<String>();
+			if (aluno.getContatoTelefone1() != null && aluno.getContatoTelefone1().length() > 7) {
+				telefones.add(aluno.getContatoTelefone1());
+			}
+			if (aluno.getContatoTelefone2() != null && aluno.getContatoTelefone2().length() > 7) {
+				telefones.add(aluno.getContatoTelefone2());
+			}
+			if (aluno.getContatoTelefone3() != null && aluno.getContatoTelefone3().length() > 7) {
+				telefones.add(aluno.getContatoTelefone3());
+			}
+			if (aluno.getContatoTelefone4() != null && aluno.getContatoTelefone4().length() > 7) {
+				telefones.add(aluno.getContatoTelefone4());
+			}
+			if (aluno.getContatoTelefone5() != null && aluno.getContatoTelefone5().length() > 7) {
+				telefones.add(aluno.getContatoTelefone5());
+			}
+		}
+
+		if (telefones.isEmpty()) {
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Aviso",
+					"Nenhum telefone cadastrado para " + aluno.getNomeAluno()));
+			return;
+		}
+
+		for (String telefone : telefones) {
+			boolean enviado = EnviadorWhats.enviarWhats("envio_cobranca_protesto", telefone, parametros);
+
+			if (enviado) {
+				MensagemAluno msg = new MensagemAluno();
+				msg.setAluno(aluno);
+				msg.setMes(mesAtrasado);
+				msg.setAno(anoSelecionado);
+				msg.setMensagem(mensagemCobrancaProtesto);
+				msg.setTipo(TipoMensagem.ENVIO_PROTESTO_CARTORIO);
+				msg.setCanalMensagem(CanalMensagem.WHATSAPP);
+				msg.setNumeroWhats(telefone);
+				mensagemAlunoService.save(msg);
+
+				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Info",
+						"Aviso de envio para cartório/SPC enviado com sucesso para  " + telefone));
+			}
+		}
+	}
+
 	public void enviarMensagemFaltaPagamento(long idAluno) {
 		Aluno aluno = alunoService.findById(idAluno);
 		List<Parametro> parametros = new ArrayList<Parametro>();
