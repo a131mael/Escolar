@@ -240,10 +240,10 @@
 						</div>
 					</p:column>
 
-					<p:column style="text-align: center; width:6%"
+					<p:column style="text-align: center; width:5%"
 					styleClass="#{alunoController.marcarLinha(professorTab.pagador)}">
 						<f:facet name="header">
-							<h:outputText value="Aviso Suspensão" />
+							<h:outputText value="Avis Suspens." />
 						</f:facet>
 
 							<p:commandLink label="Aviso Suspensão" update="tbl"
@@ -253,6 +253,26 @@
 										   icon="ui-icon-alert" />
 								<h:graphicImage name="/gfx/whatsapp.png" width="28px" height="28px"/>
 							</p:commandLink>
+					</p:column>
+
+					<p:column style="text-align: center; width:6%"
+					styleClass="#{alunoController.marcarLinha(professorTab.pagador)}">
+						<f:facet name="header">
+							<h:outputText value="Enviar pra Cartório" />
+						</f:facet>
+
+							<!-- Nao manda mensagem - so marca o contrato como protestado/enviado pra
+								 cobranca CDL (mesmos campos que a tela protestos.xhtml usa pra listar
+								 a fila de quem vai pro cartorio/SPC). -->
+							<p:commandButton title="Enviar pra Cartório" update="tbl"
+											 style="background:#c0392b; border-color:#c0392b; width:28px; height:28px;"
+											 icon="ui-icon-alert"
+											 actionListener="#{relatorioController.enviarContratoParaCartorio(professorTab.contrato)}"
+											 disabled="#{professorTab.contrato == null}">
+								<p:confirm header="Confirmação"
+										   message="Enviar o contrato de #{professorTab.pagador.nomeAluno} pra fila do cartório (marcar como protestado)?"
+										   icon="ui-icon-alert" />
+							</p:commandButton>
 					</p:column>
 
 					<p:column style="text-align: center; width:6%"
