@@ -2663,8 +2663,12 @@ public class AlunoController implements Serializable {
 
 	public String getSicoobStatusHtml(org.escolar.model.Boleto boleto) {
 		if (boleto == null) return "";
-		String status = boleto.getStatusSicoob();
-		if (status == null || status.trim().isEmpty()) return "<span style='color:#aaa;font-size:11px;'>-</span>";
+		String statusBruto = boleto.getStatusSicoob();
+		if (statusBruto == null || statusBruto.trim().isEmpty()) return "<span style='color:#aaa;font-size:11px;'>-</span>";
+		// "|DECURSO" e um marcador interno (nao vem da Sicoob) indicando que a
+		// baixa foi por decurso de prazo - ver SicoobBoletoService.sufixoMotivoBaixa().
+		boolean decurso = statusBruto.contains("|DECURSO");
+		String status = decurso ? statusBruto.substring(0, statusBruto.indexOf("|DECURSO")) : statusBruto;
 		String lower = status.toLowerCase();
 		String color, bg;
 		if (lower.contains("liquid") || lower.contains("pago")) {
@@ -2676,7 +2680,11 @@ public class AlunoController implements Serializable {
 		} else {
 			bg = "#cce5ff"; color = "#004085";
 		}
-		return "<span style='background:" + bg + ";color:" + color + ";padding:1px 6px;border-radius:4px;font-size:11px;font-weight:bold;'>" + status + "</span>";
+		String html = "<span style='background:" + bg + ";color:" + color + ";padding:1px 6px;border-radius:4px;font-size:11px;font-weight:bold;'>" + status + "</span>";
+		if (decurso) {
+			html += " <span title='Baixa por decurso de prazo' style='background:#f8d7da;color:#721c24;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:bold;'>DEC</span>";
+		}
+		return html;
 	}
 
 	/*
